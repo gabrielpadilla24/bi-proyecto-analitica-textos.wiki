@@ -88,7 +88,9 @@ Este modelo será utilizado en las siguientes etapas del proyecto para la implem
 - **Naive Bayes Multinomial:** desarrollado por **Juan Pablo Rivera**.  
 - **Regresión Logística:** desarrollada por **Gabriel Padilla**.  
 - **SVM:** implementado y ajustado en conjunto por **Gabriel Padilla y Juan Pablo Rivera**.
-
+---
+## Sección 4. (18%) Resultados
+- Video resultados del proyecto: https://youtu.be/Trh6JuX15HY?si=YF9lVOxjVagOTmKO
 ---
 
 ## Sección 5. (8%) Trabajo en equipo

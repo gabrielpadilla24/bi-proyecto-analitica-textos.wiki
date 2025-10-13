@@ -1,3 +1,171 @@
+# Etapa 2
+# Sección 3. (25%) Desarrollo de la aplicación y justificación
+
+## 3.1 Usuario/rol, proceso de negocio e importancia
+
+**Usuario objetivo**
+
+* **Analista de participación ciudadana** (operativo): revisa PQRs, encuestas y reportes de la comunidad.
+* **Jefe de planeación / coordinador de proyectos** (gestión): prioriza acciones por ODS y hace seguimiento a metas.
+
+**Conexión con el proceso**
+
+* La entidad recibe alto volumen de textos abiertos (PQRs, redes, formularios, encuestas).
+* La aplicación **etiqueta automáticamente** cada texto en **ODS1 (pobreza), ODS3 (salud) u ODS4 (educación)** para:
+
+  * **Priorizar** casos y asignar responsables.
+  * **Alimentar tableros** con indicadores por ODS/territorio/fuente.
+  * **Monitorear tendencias** y soportar la toma de decisiones.
+
+**Importancia**
+
+* Reduce tiempos de lectura manual y **homogeneiza criterios** de clasificación.
+* Acelera la **toma de decisiones basada en evidencia**.
+* Habilita **aprendizaje continuo**: el experto puede corregir y **re-entrenar** el modelo con su semántica institucional.
+
+---
+
+## 3.2 Desarrollo de la aplicación
+
+### Alcance funcional
+
+* **Predicción**: el usuario ingresa uno o varios textos (uno por línea).
+  La app devuelve **ODS predicho** y **scores** por clase (confianza no calibrada).
+* **Módulo experto**: carga un CSV `textos,labels` para **re-entrenar** el modelo.
+* **Clases soportadas**: **ODS1 / ODS3 / ODS4** (la API filtra y valida etiquetas).
+
+### Arquitectura técnica (MVP)
+
+* **Backend (FastAPI)**
+
+  * `POST /predict` → body: `{"texts": ["..."]}` → respuesta:
+
+    ```json
+    [
+      {
+        "text": "ejemplo",
+        "prediction": "ODS3",
+        "scores": {"ODS1": 0.12, "ODS3": 0.71, "ODS4": 0.17}
+      }
+    ]
+    ```
+  * `POST /retrain` → body: `{"texts":[...], "labels":[...]}` → actualiza y persiste el modelo; devuelve métricas si hay datos suficientes para validación.
+  * `GET /health` y `GET /version` → observabilidad y verificación de modelo activo (base vs reentrenado).
+  * **Modelo**: `Pipeline( preprocesamiento → TfidfVectorizer → LinearSVC )`.
+  * **Scores**: derivados de `decision_function` con *softmax* (**no calibrados**).
+* **Frontend (HTML/JS estático)**
+
+  * Textarea, botón **Clasificar**, tabla con **barras de confianza** por ODS.
+  * Sección **Reentrenar (experto)** para subir CSV `textos,labels` (separador `,` o `;`).
+  * Campo editable de **API URL** y estado de conexión.
+
+### Esquema de datos para reentrenamiento
+
+* CSV con cabeceras exactas: **`textos,labels`** (UTF-8).
+* **Labels permitidos**: `ODS1`, `ODS3`, `ODS4`.
+* Recomendación: mínimo **20 ejemplos por clase** para evaluar con *hold-out* estratificado.
+
+### Interpretación de “probabilidades”
+
+* Los **scores** son una **aproximación de confianza** (no `predict_proba` real).
+* Para producción se recomienda **calibración** (p. ej., Platt o `CalibratedClassifierCV`) si se usarán umbrales de decisión.
+
+---
+
+## 3.3 Recursos informáticos requeridos
+
+### Entrenamiento / re-entrenamiento
+
+* **CPU**: 2–4 vCPU.
+* **RAM**: 8–16 GB (spaCy + TF-IDF con vocabulario ~5k).
+* **Disco**: 1–2 GB para dataset y artefactos `.pkl`.
+* **Tiempo**: segundos/minutos según tamaño del corpus y si se usa lematización.
+
+### Ejecución / serving
+
+* **CPU**: 1–2 vCPU.
+* **RAM**: 2–4 GB.
+* **Concurrencia**: baja/media (Uvicorn/Gunicorn).
+* **Persistencia**: modelos en `/pipeline/*.pkl`, históricos en `/data` (CSV recomendado por rendimiento).
+
+---
+
+## 3.4 Integración y despliegue
+
+### Integración con procesos
+
+* **Entrada**: PQRs/encuestas desde BD o exportaciones CSV.
+* **Procesamiento**: la API clasifica por ODS.
+* **Salida**: etiquetas ODS hacia **BI** (Power BI/Metabase) y flujos operativos (mesa de ayuda/CRM).
+
+### Despliegue (mínimo viable)
+
+1. **API**: contenedor Docker con Uvicorn/Gunicorn + variables de entorno (rutas, puerto).
+2. **Front estático**: Nginx, S3/Static Website o Vercel/Netlify.
+3. **CI/CD**: build & push de imagen; rollback con artefactos `.pkl` versionados.
+4. **Backups**: `/pipeline` y `/data` (retención semanal/mensual).
+
+---
+
+## 3.5 Riesgos y mitigaciones
+
+| Riesgo                                           | Impacto                                      | Mitigación                                                                     |
+| ------------------------------------------------ | -------------------------------------------- | ------------------------------------------------------------------------------ |
+| Datos desbalanceados o clases con pocas muestras | Métricas inestables; errores al estratificar | Mínimos por clase (≥20); muestreo estratificado; recolección continua de datos |
+| Scores no calibrados                             | Sobre/infra-confianza en umbrales            | Calibración (Platt/`CalibratedClassifierCV`) y comunicación de limitaciones    |
+| Sesgos del dataset                               | Predicciones sesgadas por fuente/territorio  | Auditoría periódica, *feedback* humano, reentrenos programados                 |
+| Deriva del lenguaje (cambios en temas)           | Caída de desempeño con el tiempo             | Monitoreo de *drift*, alertas y reentrenos trimestrales/mensuales              |
+| Privacidad de textos                             | Riesgo de filtración de datos sensibles      | Anonimización, control de accesos, cifrado en reposo y tránsito                |
+| Indisponibilidad del servicio                    | Interrupción operativa                       | Health checks, logs, *graceful restart*, fallback a modelo base                |
+
+---
+
+## 3.6 Procedimiento de uso
+
+1. **Clasificar**
+
+   * Abrir el front, pegar textos (uno por línea), presionar **Clasificar**.
+   * Revisar **ODS predicho** y **scores** por clase.
+
+2. **Re-entrenar (experto)**
+
+   * Preparar CSV `textos,labels` con `labels ∈ {ODS1, ODS3, ODS4}`.
+   * Cargar el archivo en el front (sección Reentrenar) y ejecutar.
+   * Si el dataset es suficiente, se reportan **métricas**; si no, se reentrena sin *hold-out* y no se muestran métricas para evitar estimaciones poco confiables.
+
+---
+
+## 3.7 Pruebas y criterios de aceptación
+
+* **Funcionalidad**:
+
+  * `/predict` responde con `{prediction, scores}` para cada texto.
+  * `/retrain` acepta CSV o arrays y persiste el modelo reentrenado.
+* **Exactitud mínima (MVP)**:
+
+  * F1-macro ≥ 0.65 en *hold-out* interno con ≥20 ejemplos por clase.
+* **Usabilidad**:
+
+  * Front responde en < 2 s por lote pequeño (≤50 textos).
+* **Robustez**:
+
+  * CSV con `,` o `;`, ignora BOM; valida cabeceras `textos,labels`.
+* **Observabilidad**:
+
+  * `/health` OK y `/version` muestra el modelo activo (base vs reentrenado).
+
+---
+
+## 3.8 Trabajo futuro
+
+* **Calibración de probabilidades** y definición de umbrales por clase.
+* **Feedback por instancia** en el front (guardar correcciones sin CSV).
+* **Evaluación continua** (dashboards de calidad y *drift*).
+* **Extensión a más ODS** con curaduría y gobernanza de datos.
+* **Despliegue con HTTPS** y autenticación para el módulo experto.
+
+---
+
 # Etapa 1 - Proyecto Inteligencia de Negocios  
 ### Grupo 27  
 **Autores:** Gabriel Padilla, Juan Pablo Rivera  

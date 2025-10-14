@@ -168,7 +168,7 @@
 
 # Sección 4 - Resultados
 
-- En este link se puede ver el video con los resultados solicitaods: https://www.youtube.com/watch?v=kCwFbrGMaz4
+- En este link se puede ver el video con los resultados solicitados: https://www.youtube.com/watch?v=kCwFbrGMaz4
 
 
 ---

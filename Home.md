@@ -170,6 +170,109 @@
 
 - En este link se puede ver el video con los resultados solicitados: https://www.youtube.com/watch?v=kCwFbrGMaz4
 
+---
+
+# Sección 5 - Trabajo en Equipo
+
+- # Sección 5. (10%) Trabajo en equipo
+
+## 5.1 Integrantes
+
+* **Juan Pablo Rivera**
+* **Gabriel Padilla**
+
+---
+
+## 5.2 Roles por integrante
+
+| Integrante            | Roles                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **Juan Pablo Rivera** | **Líder de proyecto**, **Ingeniero de datos**                                                                                 |
+| **Gabriel Padilla**   | **Ing. de software – diseño de la aplicación y resultados (video)**, **Ing. de software – desarrollo de la aplicación final** |
+
+---
+
+## 5.3 Tareas realizadas
+
+> Todas las tareas de análisis, decisiones de modelado, validación y documentación se realizaron **en conjunto** por ambos integrantes. A continuación, el desglose por frente principal:
+
+* **Gestión del proyecto (conjunto)**
+
+  * Definición de alcance, criterios de aceptación y cronograma.
+  * Seguimiento de avances, control de versiones y entregables.
+
+* **Datos y modelo (conjunto)**
+
+  * Limpieza y normalización de textos, preparación de dataset ODS1/ODS3/ODS4.
+  * Entrenamiento del pipeline `Preprocesamiento → TF-IDF → LinearSVC`.
+  * Evaluación y registro de métricas internas, curaduría de ejemplos de prueba.
+
+* **Aplicación y resultados (conjunto)**
+
+  * Diseño del **front** minimal (clasificar + barras de confianza + reentrenar).
+  * Exposición de la **API** (`/predict`, `/retrain`, `/health`, `/version`) y CORS.
+  * Elaboración del guion del video y narrativa para resultados/impacto.
+
+> Responsables formales por rol: Juan Pablo (liderazgo e ingeniería de datos) y Gabriel (diseño de app, video y desarrollo de la app final).
+
+---
+
+## 5.4 Algoritmos / modelos trabajados
+
+* **Clasificación de texto multiclase (ODS1/ODS3/ODS4)** con **SVM lineal (LinearSVC)** sobre **TF-IDF** dentro de un **`sklearn.Pipeline`**.
+* Preprocesamiento: normalización, limpieza, stopwords, lematización (spaCy), vectorización TF-IDF.
+
+---
+
+## 5.5 Horas dedicadas
+
+| Integrante        |    Horas |
+| ----------------- | -------: |
+| Juan Pablo Rivera | **10 h** |
+| Gabriel Padilla   | **10 h** |
+| **Total**         | **20 h** |
+
+---
+
+## 5.6 Retos enfrentados y soluciones
+
+* **Compatibilidad de entornos y dependencias (spaCy / scikit-learn / joblib):**
+  *Solución:* pin de versiones, carga robusta de rutas relativas en API, y script de instalación rápida (requirements) con verificación de modelo `pkl`.
+
+* **Manejo de “probabilidades” en SVM (sin `predict_proba`):**
+  *Solución:* uso de `decision_function` + *softmax* para mostrar **confianza no calibrada** en el front y documentación clara de su interpretación; propuesta de calibración como trabajo futuro.
+
+---
+
+## 5.7 Distribución de puntos (100)
+
+| Integrante        | Puntos |
+| ----------------- | -----: |
+| Juan Pablo Rivera | **50** |
+| Gabriel Padilla   | **50** |
+
+> La distribución es **equitativa**, dado el compromiso en resultados, calidad de la contribución y cumplimiento de responsabilidades.
+
+---
+
+## 5.8 Reuniones del grupo
+
+| Fecha          | Tipo                     | Objetivo                                                           | Principales decisiones / productos                                                    |
+| -------------- | ------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| **2025-10-06** | Lanzamiento y planeación | Definir roles, alcance, criterios de aceptación, y plan de trabajo | Canvas de tareas, cronograma, elección de SVM+TF-IDF                                  |
+| **2025-10-08** | Seguimiento #1           | Avance en datos y primer pipeline                                  | Validación de preprocesamiento y estructura de carpetas                               |
+| **2025-10-10** | Seguimiento #2           | Integración API+Front y pruebas locales                            | Endpoints estables (`/predict`, `/retrain`), CSV de reentrenamiento y guion del video |
+| **2025-10-13** | Finalización             | Consolidar entrega y wiki                                          | Revisión de demo, documentación Sección 3–5 y checklist de video                      |
+
+---
+
+## 5.9 Puntos a mejorar para la siguiente entrega
+
+* Incorporar **calibración de probabilidades** y métricas automáticas post-reentrenamiento.
+* Añadir **autenticación** al módulo de reentrenamiento y registro de auditoría.
+* Automatizar **tests de regresión** (predicción estable por texto de referencia).
+* Integrar **tableros de evaluación continua** (calidad y *drift*).
+
 
 ---
 

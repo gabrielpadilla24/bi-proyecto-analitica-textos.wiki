@@ -166,6 +166,13 @@
 
 ---
 
+# Sección 4 - Resultados
+
+- En este link se puede ver el video con los resultados solicitaods: https://www.youtube.com/watch?v=kCwFbrGMaz4
+
+
+---
+
 # Etapa 1 - Proyecto Inteligencia de Negocios  
 ### Grupo 27  
 **Autores:** Gabriel Padilla, Juan Pablo Rivera  
